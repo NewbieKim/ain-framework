@@ -1,5 +1,5 @@
 node_modules/
-dist/
+**/dist/
 .env
 .env.local
 .env.*.local
@@ -9,4 +9,4 @@ dist/
 .vscode/
 *.swp
 *.swo
-langgraph.json
+**/langgraph.json
