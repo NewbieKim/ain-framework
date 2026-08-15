@@ -1,8 +1,9 @@
 {
   "name": "@ain-framework/remote-chat-sdk",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": false,
   "type": "module",
+  "description": "Presentational AI conversation SDK for Vue3 (migrated from @business-template/ai-chat-sdk). Renders only, owns no data state.",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -22,26 +23,32 @@
     "clean": "rimraf dist",
     "build": "vite build && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
+    "test:day4": "tsx scripts/day4-smoke.ts",
+    "test:day7": "tsx scripts/day7-smoke.ts",
     "prepublishOnly": "pnpm run build"
   },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@ain-framework/web-mcp-sdk": "^0.1.0",
-    "@tdesign-vue-next/chat": "^0.5.2",
+    "@types/markdown-it": "^14.1.0",
     "dompurify": "^3.1.5",
-    "markdown-it": "^14.1.0",
-    "tdesign-icons-vue-next": "^0.4.4",
-    "tdesign-vue-next": "^1.20.2"
+    "highlight.js": "^11.12.0",
+    "katex": "^0.18.4",
+    "markdown-it": "^14.1.0"
   },
   "peerDependencies": {
-    "vue": "^3.4.0"
+    "ai": "^6.0.37",
+    "vue": "^3.4.29"
   },
   "devDependencies": {
-    "@types/markdown-it": "^14.1.2",
     "@vitejs/plugin-vue": "^5.0.5",
+    "ai": "^6.0.37",
+    "autoprefixer": "^10.4.0",
+    "postcss": "^8.4.0",
     "rimraf": "^6.0.1",
+    "tailwindcss": "^3.4.0",
+    "tsx": "^4.22.4",
     "typescript": "^5.8.3",
     "vite": "^5.3.1",
     "vue": "^3.4.29"

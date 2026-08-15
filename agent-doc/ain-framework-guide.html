@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AIN Framework SDKs · 工程总结、发包流程与使用指南</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #ffffff;
+    --ink: #1f2937;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --brand: #2563eb;
+    --brand-2: #4f46e5;
+    --accent: #0ea5e9;
+    --green: #16a34a;
+    --orange: #ea580c;
+    --red: #dc2626;
+    --code-bg: #0b1220;
+    --code-ink: #e2e8f0;
+    --tag-bg: #eff6ff;
+    --tag-ink: #1d4ed8;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 240px, #f8fafc 100%);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  .layout { display: flex; min-height: 100vh; }
+  /* Sidebar */
+  nav.toc {
+    position: sticky; top: 0; align-self: flex-start;
+    width: 280px; height: 100vh; overflow-y: auto;
+    padding: 28px 20px; border-right: 1px solid var(--line);
+    background: #ffffff; font-size: 14px;
+  }
+  nav.toc h2 { font-size: 14px; margin: 0 0 14px; color: var(--muted);
+    letter-spacing: 1px; text-transform: uppercase; }
+  nav.toc ol { list-style: none; padding: 0; margin: 0; counter-reset: toc; }
+  nav.toc ol > li { counter-increment: toc; margin: 6px 0; }
+  nav.toc ol > li > a::before { content: counter(toc) ". "; color: var(--muted); margin-right: 4px; }
+  nav.toc a { color: var(--ink); text-decoration: none; display: block; padding: 4px 8px;
+    border-radius: 6px; transition: background .15s, color .15s; }
+  nav.toc a:hover { background: var(--tag-bg); color: var(--brand); }
+  nav.toc ol ol { padding-left: 22px; margin: 4px 0 8px; counter-reset: none; }
+  nav.toc ol ol > li { counter-increment: none; }
+  nav.toc ol ol > li > a::before { content: "› "; }
+  /* Main */
+  main { flex: 1; max-width: 1080px; padding: 0 48px 80px; min-width: 0; }
+  header.hero { padding: 56px 0 32px; border-bottom: 1px solid var(--line); margin-bottom: 36px; }
+  header.hero h1 { font-size: 32px; margin: 0 0 10px; letter-spacing: -0.5px; }
+  header.hero p { color: var(--muted); margin: 0; font-size: 16px; }
+  .badges { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .badge { font-size: 12.5px; padding: 5px 12px; border-radius: 999px;
+    background: var(--tag-bg); color: var(--tag-ink); font-weight: 600; border: 1px solid #dbeafe; }
+  h2.section { font-size: 25px; margin: 56px 0 18px; padding-bottom: 10px;
+    border-bottom: 2px solid var(--brand); display: inline-block; }
+  h3 { font-size: 19px; margin: 34px 0 12px; color: var(--brand-2); }
+  h4 { font-size: 16px; margin: 22px 0 8px; }
+  p { margin: 10px 0; }
+  a { color: var(--brand); }
+  code { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    background: #eef2ff; color: #3730a3; padding: 1.5px 6px; border-radius: 5px; font-size: 13px; }
+  pre { background: var(--code-bg); color: var(--code-ink); padding: 18px 20px; border-radius: 12px;
+    overflow-x: auto; font-size: 13px; line-height: 1.6;
+    font-family: "JetBrains Mono", "SFMono-Regular", Consolas, Menlo, monospace; }
+  pre code { background: transparent; color: inherit; padding: 0; font-size: 13px; }
+  .kw { color: #93c5fd; }
+  .str { color: #fcd34d; }
+  .com { color: #64748b; font-style: italic; }
+  .fn { color: #c4b5fd; }
+  .num { color: #fca5a5; }
+  .typ { color: #67e8f9; }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 14px;
+    box-shadow: 0 1px 0 var(--line); }
+  th, td { border: 1px solid var(--line); padding: 10px 14px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 700; }
+  tr:nth-child(even) td { background: #fafbff; }
+  .callout { border-left: 4px solid var(--accent); background: #ecfeff; padding: 14px 18px;
+    border-radius: 0 8px 8px 0; margin: 18px 0; }
+  .callout.warn { border-left-color: var(--orange); background: #fff7ed; }
+  .callout.tip { border-left-color: var(--green); background: #f0fdf4; }
+  .callout strong { display: block; margin-bottom: 4px; color: #0c4a6e; }
+  .callout.warn strong { color: #9a3412; }
+  .callout.tip strong { color: #166534; }
+  .pkg-card { border: 1px solid var(--line); border-radius: 14px; padding: 22px 26px;
+    margin: 18px 0; background: #fff; box-shadow: 0 6px 22px rgba(15,23,42,.05); }
+  .pkg-card h3 { margin-top: 0; }
+  .pkg-meta { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 14px; }
+  .pkg-meta span { font-size: 12.5px; padding: 3px 10px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--muted); background: #fafafa; }
+  ul, ol { padding-left: 24px; }
+  li { margin: 5px 0; }
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0; }
+  .flow .step { border: 1px solid var(--line); border-radius: 10px; padding: 14px; background: #fff; text-align: center; }
+  .flow .step .n { width: 28px; height: 28px; border-radius: 50%; background: var(--brand);
+    color: #fff; display: inline-grid; place-items: center; font-weight: 700; margin-bottom: 8px; }
+  .flow .step strong { display: block; font-size: 14px; }
+  .flow .step small { color: var(--muted); }
+  .architecture { background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    padding: 22px; margin: 18px 0; overflow-x: auto; }
+  .ascii { font-family: "JetBrains Mono", Consolas, monospace; font-size: 12.5px; line-height: 1.5;
+    white-space: pre; color: #1e293b; }
+  hr { border: none; border-top: 1px solid var(--line); margin: 40px 0; }
+  footer { margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--line);
+    color: var(--muted); font-size: 13px; }
+  .endpoint { font-family: "JetBrains Mono", Consolas, monospace; font-size: 12.5px; }
+  @media (max-width: 980px) {
+    nav.toc { display: none; }
+    main { padding: 0 24px 60px; }
+    .flow { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="toc">
+    <h2>目录导航</h2>
+    <ol>
+      <li><a href="#overview">项目总览</a></li>
+      <li><a href="#web-mcp-sdk">@ain-framework/web-mcp-sdk</a>
+        <ol>
+          <li><a href="#wmcp-responsibility">职责与定位</a></li>
+          <li><a href="#wmcp-structure">源码结构</a></li>
+          <li><a href="#wmcp-exports">导出 API</a></li>
+          <li><a href="#wmcp-build">构建配置</a></li>
+        </ol>
+      </li>
+      <li><a href="#remote-chat-sdk">@ain-framework/remote-chat-sdk</a>
+        <ol>
+          <li><a href="#rcs-responsibility">职责与定位</a></li>
+          <li><a href="#rcs-structure">源码结构</a></li>
+          <li><a href="#rcs-exports">导出 API</a></li>
+          <li><a href="#rcs-backend">后端契约</a></li>
+          <li><a href="#rcs-build">构建配置</a></li>
+        </ol>
+      </li>
+      <li><a href="#ain-agent-sdk">@ain-framework/ain-agent-sdk</a>
+        <ol>
+          <li><a href="#aas-responsibility">职责与定位</a></li>
+          <li><a href="#aas-structure">源码结构</a></li>
+          <li><a href="#aas-exports">导出 API</a></li>
+          <li><a href="#aas-workflows">内置工作流</a></li>
+          <li><a href="#aas-env">环境变量</a></li>
+          <li><a href="#aas-build">构建配置</a></li>
+        </ol>
+      </li>
+      <li><a href="#architecture">三包协作架构</a></li>
+      <li><a href="#publish">npm 发包流程详解</a>
+        <ol>
+          <li><a href="#publish-prereq">前置准备</a></li>
+          <li><a href="#publish-steps">发包步骤</a></li>
+          <li><a href="#publish-version">版本管理</a></li>
+          <li><a href="#publish-faq">常见问题</a></li>
+        </ol>
+      </li>
+      <li><a href="#usage-client">客户端使用指南</a>
+        <ol>
+          <li><a href="#client-install">安装依赖</a></li>
+          <li><a href="#client-wmcp">注册页面工具（web-mcp-sdk）</a></li>
+          <li><a href="#client-remote">嵌入远程对话面板（remote-chat-sdk）</a></li>
+          <li><a href="#client-complete">完整客户端集成</a></li>
+        </ol>
+      </li>
+      <li><a href="#usage-server">服务端使用指南</a>
+        <ol>
+          <li><a href="#server-install">安装与初始化</a></li>
+          <li><a href="#server-routes">实现 Remote 后端接口</a></li>
+          <li><a href="#server-router">接入路由器与工作流</a></li>
+          <li><a href="#server-chat">chat 工作流流式实现</a></li>
+          <li><a href="#server-standalone">独立使用营销 / 邮件工作流</a></li>
+        </ol>
+      </li>
+      <li><a href="#checklist">上线检查清单</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <h1>AIN Framework SDKs</h1>
+      <p>工程总结 · npm 发包流程 · 客户端 / 服务端使用指南</p>
+      <div class="badges">
+        <span class="badge">pnpm workspace</span>
+        <span class="badge">Node ≥ 20</span>
+        <span class="badge">pnpm ≥ 9</span>
+        <span class="badge">ESM</span>
+        <span class="badge">Vue 3 peer</span>
+      </div>
+    </header>
+
+    <!-- 1. 项目总览 -->
+    <h2 class="section" id="overview">一、项目总览</h2>
+    <p>
+      本仓库是一个基于 <code>pnpm workspace</code> 的 monorepo，包含三个相互独立、可独立发包的 npm 包，
+      共同构成一套「浏览器端远程控制 + 服务端 Agent 工作流」的完整框架。
+    </p>
+    <table>
+      <thead>
+        <tr><th>包名</th><th>定位</th><th>运行环境</th><th>依赖关系</th><th>构建工具</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>@ain-framework/web-mcp-sdk</code></td>
+          <td>浏览器端 MCP 风格工具注册表 + JSON-RPC 传输原语</td>
+          <td>浏览器 / 通用 JS 运行时</td>
+          <td>仅 <code>zod</code></td>
+          <td><code>tsc</code></td>
+        </tr>
+        <tr>
+          <td><code>@ain-framework/remote-chat-sdk</code></td>
+          <td>Vue 3 远程对话 UI 组件库</td>
+          <td>浏览器（Vue 3 应用）</td>
+          <td>依赖 web-mcp-sdk；Vue 为 peerDependency</td>
+          <td><code>vite + tsc</code></td>
+        </tr>
+        <tr>
+          <td><code>@ain-framework/ain-agent-sdk</code></td>
+          <td>服务端 Agent 工作流（路由 / 营销 / 邮件 / 远程控制）</td>
+          <td>Node.js（服务端）</td>
+          <td>LangChain 生态、deepagents</td>
+          <td><code>rslib (@rslib/core)</code></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong>发包顺序</strong>
+      由于 <code>remote-chat-sdk</code> 依赖 <code>web-mcp-sdk</code>，正确发包顺序为：
+      <strong>web-mcp-sdk → remote-chat-sdk → ain-agent-sdk</strong>。三者均声明 <code>private: false</code> 与
+      <code>publishConfig.access: public</code>，可发布到公开 npm registry。
+    </div>
+
+    <!-- 2. web-mcp-sdk -->
+    <h2 class="section" id="web-mcp-sdk">二、@ain-framework/web-mcp-sdk</h2>
+
+    <h3 id="wmcp-responsibility">职责与定位</h3>
+    <p>
+      在浏览器端实现一套轻量级的「MCP 风格工具协议」。它定义了工具的注册、枚举、调用、确认机制，
+      并基于浏览器原生 <code>MessageChannel</code> 提供双向 JSON-RPC 2.0 传输。
+      这是整套远程控制能力的底层基石：宿主页面把自己的能力（读表格、切路由、改筛选条件等）
+      注册为「工具」，对话面板与服务端即可发现并调用这些工具。
+    </p>
+    <div class="pkg-card">
+      <h3>核心抽象</h3>
+      <div class="pkg-meta">
+        <span>权限 permission: read / write / dangerous</span>
+        <span>风险 riskLevel: low / medium / high</span>
+        <span>JSON-RPC 2.0</span>
+      </div>
+      <ul>
+        <li><code>RemoteToolRegistry</code>：工具注册表，负责注册 / 反注册 / 列举 / 校验 / 调用，并产出工具快照（<code>RemoteToolSnapshot</code>）。</li>
+        <li><code>WebMcpServer</code>：监听 <code>tools/list</code>、<code>tools/call</code> 请求，转发给注册表执行。</li>
+        <li><code>WebMcpClient</code>：发起 <code>tools/list</code>、<code>tools/call</code> 请求，自带 8 秒超时与 pending 请求池。</li>
+        <li><code>MessageChannelTransport</code> / <code>createMessageChannelTransportPair</code>：基于 <code>MessagePort</code> 的传输封装，可一对互通。</li>
+        <li><code>z</code>：从 Zod 直接再导出，方便宿主直接用同一套校验库。</li>
+      </ul>
+      <div class="callout warn">
+        <strong>确认机制（重要）</strong>
+        <code>RemoteToolRegistry.callTool</code> 中，当工具 <code>permission !== "read"</code> 时，
+        会返回 <code>status: "confirmation_required"</code> 而非直接执行——这是「写 / 危险」操作必须由用户在前端二次确认的安全边界。
+      </div>
+    </div>
+
+    <h3 id="wmcp-structure">源码结构</h3>
+    <pre><code><span class="com">// web-mcp-sdk/src</span>
+├─ index.ts                          <span class="com">// 统一导出</span>
+├─ protocol/types.ts                 <span class="com">// JSON-RPC 2.0 消息 / 错误码定义</span>
+├─ transport/messageChannelTransport.ts  <span class="com">// MessageChannel 传输封装</span>
+├─ tools/
+│  ├─ types.ts                       <span class="com">// RemoteToolDefinition / Handler / Snapshot 类型</span>
+│  └─ registry.ts                    <span class="com">// RemoteToolRegistry 实现（注册、校验、调用）</span>
+├─ server/webMcpServer.ts            <span class="com">// 服务端：处理 tools/list、tools/call</span>
+└─ client/webMcpClient.ts            <span class="com">// 客户端：发请求 + 超时管理</span></code></pre>
+
+    <h3 id="wmcp-exports">导出 API</h3>
+    <pre><code><span class="com">// 值导出</span>
+<span class="kw">export</span> { createJsonRpcError, isJsonRpcRequest, isJsonRpcResponse };
+<span class="kw">export</span> { WebMcpClient, WebMcpServer };
+<span class="kw">export</span> { MessageChannelTransport, createMessageChannelTransportPair };
+<span class="kw">export</span> { RemoteToolRegistry };
+<span class="kw">export</span> { <span class="fn">z</span> } <span class="kw">from</span> <span class="str">"zod"</span>;
+
+<span class="com">// 类型导出</span>
+<span class="kw">export type</span> {
+  JsonRpcRequest, JsonRpcResponse, JsonRpcNotification, JsonRpcError, JsonRpcId, JsonRpcErrorCode, JsonRpcMessage,
+  RemoteToolDefinition, RegisteredRemoteTool, RemoteToolHandler, RemoteToolHandlerContext,
+  RemoteToolInputSchema, RemoteToolCallRequest, RemoteToolCallResult, RemoteToolSnapshot,
+  RemotePermissionLevel, RemoteRiskLevel,
+};</code></pre>
+
+    <h3 id="wmcp-build">构建配置</h3>
+    <table>
+      <tr><th>字段</th><th>值</th><th>说明</th></tr>
+      <tr><td><code>type</code></td><td><code>module</code></td><td>ESM 包</td></tr>
+      <tr><td><code>main</code> / <code>module</code></td><td><code>./dist/index.js</code></td><td>产物入口</td></tr>
+      <tr><td><code>types</code></td><td><code>./dist/index.d.ts</code></td><td>类型声明</td></tr>
+      <tr><td><code>exports</code></td><td>仅 <code>.</code> → import</td><td>无子路径</td></tr>
+      <tr><td><code>files</code></td><td><code>dist, README.md, package.json</code></td><td>发包内容白名单</td></tr>
+      <tr><td><code>dependencies</code></td><td><code>zod ^4.2.0</code></td><td>唯一运行时依赖</td></tr>
+      <tr><td><code>build</code></td><td><code>tsc -p tsconfig.build.json</code></td><td>产物含 <code>.js</code> + <code>.d.ts</code></td></tr>
+      <tr><td><code>prepublishOnly</code></td><td><code>pnpm run build</code></td><td>发包前自动构建</td></tr>
+    </table>
+
+    <!-- 3. remote-chat-sdk -->
+    <h2 class="section" id="remote-chat-sdk">三、@ain-framework/remote-chat-sdk</h2>
+
+    <h3 id="rcs-responsibility">职责与定位</h3>
+    <p>
+      一套面向 <strong>Vue 3</strong> 的远程对话 UI 组件库。它把「页面工具发现 → 建立 Remote Session →
+      流式对话 → 工具确认 → 停止 / 重连」整套交互封装成即插即用的组件与 Composable，
+      通过约定的 HTTP 接口与服务端通信，并依赖 <code>web-mcp-sdk</code> 的 <code>WebMcpClient</code> 读取页面工具。
+    </p>
+    <div class="pkg-card">
+      <h3>核心组件 / Composable</h3>
+      <div class="pkg-meta">
+        <span>Vue 3 渲染函数（h）</span>
+        <span>TDesign Vue Next 风格</span>
+        <span>可拖拽浮动面板</span>
+        <span>SSE 流式</span>
+      </div>
+      <ul>
+        <li><code>RemoteProvider</code>：顶层提供者，接收 <code>apiBaseUrl</code>、<code>pageContextProvider</code>、<code>toolClient</code>，串联 session 与 chat。</li>
+        <li><code>RemoteLauncher</code>：右下角悬浮按钮，显示连接状态，点击切换面板 / 重连。</li>
+        <li><code>RemotePanel</code>：可拖拽浮动对话面板（含欢迎语、快捷提问、输入框、停止按钮、状态提示）。</li>
+        <li><code>RemoteMessageList</code>：消息列表，支持 Markdown 渲染（markdown-it + DOMPurify 消毒）、复制、重新生成。</li>
+        <li><code>RemoteToolConfirmation</code>：工具确认横幅（确认 / 取消）。</li>
+        <li><code>useRemoteSession</code>：创建 session、15 秒心跳、按需刷新工具快照。</li>
+        <li><code>useRemoteChat</code>：发消息、流式增量渲染、工具确认、停止（AbortController）。</li>
+        <li><code>RemoteApiClient</code>：封装与后端约定的所有 HTTP 调用与 SSE 解析。</li>
+      </ul>
+    </div>
+
+    <h3 id="rcs-structure">源码结构</h3>
+    <pre><code><span class="com">// remote-chat-sdk/src</span>
+├─ index.ts                      <span class="com">// 统一导出 + 引入 styles.css</span>
+├─ types.ts                      <span class="com">// RemoteProviderProps / Session / Message / Stream 等类型</span>
+├─ styles.css                    <span class="com">// 面板与组件样式</span>
+├─ components/
+│  ├─ RemoteProvider.ts          <span class="com">// 顶层编排</span>
+│  ├─ RemoteLauncher.ts          <span class="com">// 悬浮入口</span>
+│  ├─ RemotePanel.ts             <span class="com">// 对话面板（拖拽 + 输入 + 状态）</span>
+│  ├─ RemoteMessageList.ts       <span class="com">// 消息列表 + Markdown</span>
+│  └─ RemoteToolConfirmation.ts  <span class="com">// 工具确认横幅</span>
+├─ composables/
+│  ├─ useRemoteSession.ts        <span class="com">// session 生命周期 + 心跳</span>
+│  └─ useRemoteChat.ts           <span class="com">// 发送 / 流式 / 确认 / 停止</span>
+├─ services/remoteApi.ts         <span class="com">// HTTP + SSE 解析</span>
+└─ utils/markdown.ts             <span class="com">// markdown-it + DOMPurify</span></code></pre>
+
+    <h3 id="rcs-exports">导出 API</h3>
+    <pre><code><span class="kw">export</span> { RemoteProvider, RemoteLauncher, RemoteMessageList, RemotePanel, RemoteToolConfirmation };
+<span class="kw">export</span> { useRemoteChat, useRemoteSession };
+<span class="kw">export</span> { RemoteApiClient };
+<span class="kw">export type</span> { RemoteProviderProps, RemoteSession, RemotePageContext,
+  RemoteMessageViewModel, RemoteChatRequest, RemoteChatResponse, RemoteChatStreamEvent,
+  RemoteConfirmationState, RemoteConnectionStatus, RemoteChatLifecycleStatus,
+  CreateRemoteSessionRequest, CreateRemoteSessionResponse,
+  UpdateRemoteToolsRequest, UpdateRemoteToolsResponse, LocalToolExecutionPlan, <span class="com">/* … */</span> };
+
+<span class="com">// 样式（独立子路径导出）</span>
+<span class="str">"@ain-framework/remote-chat-sdk/style.css"</span> → ./dist/styles.css</code></pre>
+
+    <h3 id="rcs-backend">后端契约（必须由服务端实现）</h3>
+    <p><code>RemoteApiClient</code> 约定以下接口，宿主后端必须实现：</p>
+    <table>
+      <thead><tr><th>方法</th><th>路径</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td>POST</td><td class="endpoint">/api/remote/sessions</td><td>创建 Remote session，入参含 <code>clientId / pageKey / pageTitle / toolSnapshot</code></td></tr>
+        <tr><td>POST</td><td class="endpoint">/api/remote/sessions/:id/heartbeat</td><td>15s 心跳，返回 <code>status / expiresAt / shouldRefreshTools</code></td></tr>
+        <tr><td>PUT</td><td class="endpoint">/api/remote/sessions/:id/tools</td><td>更新当前页面工具快照</td></tr>
+        <tr><td>POST</td><td class="endpoint">/api/remote/chat</td><td>发送对话；返回 JSON 或 <code>text/event-stream</code>（SSE），事件中 <code>type: "text-delta"</code> 为增量文本，<code>*confirmation*</code> 触发工具确认</td></tr>
+      </tbody>
+    </table>
+    <div class="callout tip">
+      <strong>本地工具预取</strong>
+      <code>useRemoteChat.sendMessage</code> 在发请求前会先通过 <code>toolClient.listTools()</code> 拉取页面工具，
+      并对所有 <code>permission === "read" && riskLevel === "low"</code> 的工具预执行一次，
+      把结果连同工具快照一起发给后端——服务端据此即可在不二次回连浏览器的情况下感知页面状态。
+    </div>
+
+    <h3 id="rcs-build">构建配置</h3>
+    <table>
+      <tr><th>字段</th><th>值</th><th>说明</th></tr>
+      <tr><td><code>main</code> / <code>module</code> / <code>types</code></td><td><code>./dist/index.{js,d.ts}</code></td><td>入口与类型</td></tr>
+      <tr><td><code>exports</code></td><td><code>.</code> + <code>./style.css</code></td><td>样式独立子路径</td></tr>
+      <tr><td><code>peerDependencies</code></td><td><code>vue ^3.4.0</code></td><td>Vue 由宿主提供</td></tr>
+      <tr><td><code>dependencies</code></td><td><code>@ain-framework/web-mcp-sdk</code>、TDesign、markdown-it、dompurify</td><td>运行时依赖</td></tr>
+      <tr><td><code>build</code></td><td><code>vite build && tsc -p tsconfig.build.json</code></td><td>vite 打包 JS+CSS，tsc 仅产 <code>.d.ts</code></td></tr>
+      <tr><td>vite external</td><td>vue / web-mcp-sdk / TDesign</td><td>不打包进产物，走依赖图</td></tr>
+      <tr><td>产物</td><td><code>dist/index.js</code> + <code>dist/styles.css</code> + <code>dist/index.d.ts</code></td><td>—</td></tr>
+    </table>
+
+    <!-- 4. ain-agent-sdk -->
+    <h2 class="section" id="ain-agent-sdk">四、@ain-framework/ain-agent-sdk</h2>
+
+    <h3 id="aas-responsibility">职责与定位</h3>
+    <p>
+      服务端 Agent 工作流 SDK，运行于 Node.js。它基于 LangChain / LangGraph / deepagents 构建，
+      提供「路由器 + 多工作流」的能力：把用户的自然语言路由到 <code>chat / marketing_agent / email_agent / remote_control</code>，
+      并执行对应工作流产出结果。同时封装了模型客户端（DeepSeek / OpenAI）、飞书 MCP、深度研究、写作反思等能力。
+    </p>
+    <div class="callout warn">
+      <strong>环境加载由宿主负责</strong>
+      本包<strong>不</strong>加载任何 <code>.env</code>，宿主应用须自行加载环境变量并注入模型凭证（如 <code>API_BASE_URL</code>、API Key、
+      可选的 <code>TAVILY_API_KEY</code>、飞书 <code>LARK_APP_ID / LARK_APP_SECRET</code>）。
+    </div>
+
+    <h3 id="aas-structure">源码结构</h3>
+    <pre><code><span class="com">// ain-agent-sdk/src</span>
+├─ index.ts                       <span class="com">// 统一导出</span>
+├─ constant/provider.ts           <span class="com">// 模型枚举（GPT / DeepSeek / Claude）</span>
+├─ model/
+│  ├─ deepseek.ts                 <span class="com">// deepseek_llm / deepseek_chat_llm / planner</span>
+│  └─ openai.ts                   <span class="com">// openai_llm</span>
+├─ graph/
+│  ├─ marketingAgent.ts           <span class="com">// 营销 Agent：planning→research→writer / simple_answer</span>
+│  ├─ research.ts                 <span class="com">// 深度研究（deepagents + Tavily，最多 5 次搜索）</span>
+│  ├─ writer.ts                   <span class="com">// 写作反思（生成→反思→改进，可写飞书）</span>
+│  └─ emailAgent.ts               <span class="com">// 邮件分类 / 检索 / 起草 / 人工审核</span>
+├─ mcp/lark.ts                    <span class="com">// 飞书 MCP 客户端（http 传输）</span>
+├─ utils/lark.ts                  <span class="com">// 获取飞书 tenant_access_token</span>
+├─ tools/remote/
+│  ├─ types.ts                    <span class="com">// RemoteControlInput / RemoteAgentTool* 类型</span>
+│  └─ adapter.ts                  <span class="com">// 把工具/结果格式化为 prompt 文本</span>
+└─ workflow/
+   ├─ registry.ts                 <span class="com">// 工作流注册表 + 输入 Schema</span>
+   ├─ router.ts                   <span class="com">// 自然语言路由器（结构化输出 + 置信度阈值）</span>
+   └─ remoteControl.ts            <span class="com">// 远程控制工作流实现</span></code></pre>
+
+    <h3 id="aas-exports">导出 API</h3>
+    <pre><code><span class="com">// 模型</span>
+<span class="kw">export</span> { deepseek_chat_llm, deepseek_llm, normalizeBooleanLike, planner };
+<span class="kw">export</span> { openai_llm };
+
+<span class="com">// 工作流</span>
+<span class="kw">export</span> { marketingAgent, runMarketingAgent };
+<span class="kw">export</span> { emailAgent };
+<span class="kw">export</span> { runDeepResearch };
+<span class="kw">export</span> { runWriterAgent, writeFinalPlanToLark };
+<span class="kw">export</span> { runRemoteControlWorkflow };
+
+<span class="com">// 注册表 / 路由器</span>
+<span class="kw">export</span> { workflowRegistry, getWorkflowDefinition };
+<span class="kw">export</span> { CHAT_WORKFLOW_NAME, MARKETING_AGENT_WORKFLOW_NAME,
+  EMAIL_AGENT_WORKFLOW_NAME, REMOTE_CONTROL_WORKFLOW_NAME };
+<span class="kw">export</span> { routeUserMessage, routeUserMessageWithFallback,
+  ROUTER_CONFIDENCE_THRESHOLD, routerInputSchema, routerDecisionSchema };
+
+<span class="com">// 类型</span>
+<span class="kw">export type</span> { PlannerOutputType, RunMarketingAgentOptions,
+  ChatWorkflowInput, MarketingAgentInput, EmailAgentInput,
+  RemoteControlWorkflowInput, RegisteredWorkflowName, WorkflowDefinition, WorkflowRegistry,
+  RouterDecision, RouterInput,
+  RemoteAgentPageContext, RemoteAgentToolDefinition, RemoteAgentToolResult, RemoteControlInput };</code></pre>
+
+    <h3 id="aas-workflows">内置工作流</h3>
+    <table>
+      <thead><tr><th>名称</th><th>说明</th><th>requiresReview</th><th>supportsStreaming</th><th>run 函数</th></tr></thead>
+      <tbody>
+        <tr><td><code>chat</code></td><td>普通问答 / 概念解释 / 闲聊；由服务层继续用聊天模型流式执行</td><td>否</td><td>是</td><td>原样返回 <code>message</code></td></tr>
+        <tr><td><code>marketing_agent</code></td><td>营销方案 / 市场调研 / 种草 / 投放策略；planning→research→writer 反思迭代，可选写飞书</td><td>否</td><td>否</td><td><code>runMarketingAgent</code></td></tr>
+        <tr><td><code>email_agent</code></td><td>结构化邮件处理：分类→检索→起草→（高风险）人工审核→发送</td><td>是</td><td>否</td><td><code>emailAgent.invoke</code></td></tr>
+        <tr><td><code>remote_control</code></td><td>基于当前页面上下文 + Remote 工具结果回答或协助操作页面</td><td>是</td><td>否</td><td><code>runRemoteControlWorkflow</code></td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong>路由器行为</strong>
+      <code>routeUserMessage</code> 使用 <code>deepseek_chat_llm.withStructuredOutput(routerDecisionSchema)</code>，
+      默认允许 <code>chat</code> 与 <code>marketing_agent</code>。当置信度 <code>&lt; 0.65</code>（<code>ROUTER_CONFIDENCE_THRESHOLD</code>）
+      或所选工作流不在允许列表中、或路由异常时，<strong>统一降级为 chat</strong>。可通过 <code>allowedWorkflows</code> 与 <code>confidenceThreshold</code> 调整。
+    </div>
+
+    <h3 id="aas-env">环境变量（宿主注入）</h3>
+    <table>
+      <thead><tr><th>变量</th><th>必填</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td><code>API_BASE_URL</code></td><td>是</td><td>DeepSeek / OpenAI 模型 baseURL（<code>ChatDeepSeek</code> / <code>ChatOpenAI</code> 共用）</td></tr>
+        <tr><td>模型 API Key</td><td>是</td><td>通常由 LangChain 默认读取的对应环境变量提供（取决于 baseURL 服务要求）</td></tr>
+        <tr><td><code>TAVILY_API_KEY</code></td><td>否</td><td>深度研究节点的联网搜索；不配置则研究能力受限</td></tr>
+        <tr><td><code>LARK_APP_ID</code> / <code>LARK_APP_SECRET</code></td><td>否</td><td>飞书 MCP 写文档；不配置则 <code>writeToLark</code> 不可用</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="aas-build">构建配置</h3>
+    <table>
+      <tr><th>字段</th><th>值</th><th>说明</th></tr>
+      <tr><td><code>exports</code></td><td><code>.</code> → types + import</td><td>ESM 单入口</td></tr>
+      <tr><td><code>files</code></td><td><code>dist, README.md, package.json</code></td><td>发包白名单</td></tr>
+      <tr><td><code>build</code></td><td><code>rslib build</code></td><td>@rslib/core 构建</td></tr>
+      <tr><td>rslib format</td><td><code>esm</code>，<code>syntax: ['node 18']</code>，<code>dts: true</code></td><td>产出 ESM + 类型声明</td></tr>
+      <tr><td><code>dev</code></td><td><code>rslib build --watch</code></td><td>开发监听</td></tr>
+      <tr><td><code>dev:langgraph</code></td><td><code>pnpx @langchain/langgraph-cli dev</code></td><td>LangGraph 开发态</td></tr>
+    </table>
+
+    <!-- 5. 架构 -->
+    <h2 class="section" id="architecture">五、三包协作架构</h2>
+    <div class="architecture">
+<pre class="ascii">┌────────────────────────── 浏览器（宿主页面 / Vue 3 应用）──────────────────────────┐
+│                                                                                      │
+│   业务页面 ──注册工具──▶ RemoteToolRegistry ──┐                                       │
+│                            │                  │                                       │
+│                            ▼                  │  tools/list · tools/call              │
+│                       WebMcpServer ◀──────────┼──── MessageChannel ────▶ WebMcpClient │
+│                (web-mcp-sdk)                  │        (传输对)                      │
+│                            │                  │                  │                   │
+│                            │                  │                  │ listTools/callTool │
+│                            │                  │                  ▼                   │
+│                            │             RemoteProvider ──▶ useRemoteSession / Chat  │
+│                            │             (remote-chat-sdk)            │               │
+│                            │                                      │ HTTP + SSE       │
+└────────────────────────────┼──────────────────────────────────────┼───────────────────┘
+                             │                                      │
+                             │                                      ▼
+┌──────────────────────── 服务端（Node.js）─────────────────────────────────────────────┐
+│                                                                                      │
+│   /api/remote/sessions  /api/remote/chat  /api/remote/sessions/:id/heartbeat  /tools  │
+│                                                                                      │
+│            ▼                                                                          │
+│   routeUserMessage(用户输入)  ──▶  路由决策  ──▶  workflowRegistry[workflow].run(...)  │
+│            │                                  │                                      │
+│            │              ┌───────────────────┼────────────────────────┐             │
+│            │              ▼                   ▼                        ▼             │
+│            │           chat          marketing_agent            remote_control       │
+│            │     (流式聊天模型)    (planning→research→writer)   (页面工具结果 → 回答)  │
+│            │              │                   │                        │             │
+│            │              ▼                   ▼                        ▼             │
+│            └─────────── ain-agent-sdk ───────────── DeepSeek / OpenAI / Tavily / 飞书 │
+└──────────────────────────────────────────────────────────────────────────────────────┘</pre>
+    </div>
+    <div class="callout tip">
+      <strong>数据流一句话</strong>
+      浏览器把页面能力注册为工具 → 对话面板通过 web-mcp-sdk 读取并预取只读工具结果 → 经 HTTP/SSE 发给服务端 →
+      服务端用 ain-agent-sdk 的路由器选择工作流并执行 → 结果以流式或一次性返回，高风险工具回到前端确认。
+    </div>
+
+    <!-- 6. 发包 -->
+    <h2 class="section" id="publish">六、npm 发包流程详解</h2>
+
+    <h3 id="publish-prereq">前置准备</h3>
+    <ol>
+      <li>确认 Node ≥ 20、pnpm ≥ 9（见根 <code>package.json</code> 的 <code>engines</code>）。</li>
+      <li>在 <a href="https://www.npmjs.com">npmjs.com</a> 注册账号，并确认对 <code>@ain-framework</code> scope 有发布权限（scope 为公开包不需要付费组织）。</li>
+      <li>终端登录：<code>npm login</code>，按提示输入账号、密码、OTP（如启用双因子认证）。</li>
+      <li>确认根 <code>.npmrc</code>（<code>link-workspace-packages=true / prefer-workspace-packages=true</code>）已让本地三个包互相软链，便于联调。</li>
+    </ol>
+
+    <h3 id="publish-steps">发包步骤</h3>
+    <div class="flow">
+      <div class="step"><span class="n">1</span><strong>安装依赖</strong><small><code>pnpm install</code></small></div>
+      <div class="step"><span class="n">2</span><strong>全量构建</strong><small><code>pnpm build</code></small></div>
+      <div class="step"><span class="n">3</span><strong>预览产物</strong><small><code>pnpm pack:dry-run</code></small></div>
+      <div class="step"><span class="n">4</span><strong>按序发布</strong><small>web-mcp → remote-chat → ain-agent</small></div>
+    </div>
+
+    <h4>1. 安装依赖（仓库根目录）</h4>
+    <pre><code>pnpm install</code></pre>
+
+    <h4>2. 全量构建</h4>
+    <p>根 <code>build</code> 脚本会递归对所有子包执行各自的 <code>build</code>：</p>
+    <pre><code>pnpm build
+<span class="com"># 等价于：pnpm -r --if-present run build</span>
+<span class="com">#   web-mcp-sdk     → tsc -p tsconfig.build.json</span>
+<span class="com">#   remote-chat-sdk → vite build && tsc -p tsconfig.build.json</span>
+<span class="com">#   ain-agent-sdk   → rslib build</span></code></pre>
+
+    <h4>3. 预览将要发包的内容（dry-run）</h4>
+    <p>根目录已内置 <code>pack:dry-run</code>，会对三个包依次执行 <code>npm pack --dry-run</code>，列出最终会进入 tarball 的文件与体积，<strong>不会</strong>真正打包：</p>
+    <pre><code>pnpm pack:dry-run</code></pre>
+    <p>重点核对：</p>
+    <ul>
+      <li>只有 <code>dist/</code>、<code>README.md</code>、<code>package.json</code> 进入包（由各包 <code>files</code> 白名单控制）；</li>
+      <li><code>src/</code>、<code>tsconfig*.json</code>、配置文件<strong>不</strong>应出现；</li>
+      <li><code>remote-chat-sdk</code> 的 tarball 应包含 <code>dist/index.js</code>、<code>dist/styles.css</code>、<code>dist/index.d.ts</code>；</li>
+      <li>依赖与 peerDependency 列表正确（Vue 为 peer，不应被打进产物）。</li>
+    </ul>
+
+    <h4>4. 按依赖顺序发布</h4>
+    <p>因 <code>remote-chat-sdk</code> 依赖 <code>web-mcp-sdk</code>，必须先发底层包：</p>
+    <pre><code><span class="com"># ① 底层：web-mcp-sdk</span>
+<span class="kw">cd</span> web-mcp-sdk
+pnpm publish --access public
+<span class="kw">cd</span> ..
+
+<span class="com"># ② UI 层：remote-chat-sdk（此时可从 npm 拉到最新 web-mcp-sdk）</span>
+<span class="kw">cd</span> remote-chat-sdk
+pnpm publish --access public
+<span class="kw">cd</span> ..
+
+<span class="com"># ③ 服务端：ain-agent-sdk</span>
+<span class="kw">cd</span> ain-agent-sdk
+pnpm publish --access public
+<span class="kw">cd</span> ..</code></pre>
+    <div class="callout tip">
+      <strong>为何每个包都用 <code>pnpm publish</code> 而非 <code>npm publish</code></strong>
+      <code>pnpm publish</code> 会尊重 monorepo 的依赖解析与 <code>.npmrc</code>，并自动运行该包 <code>prepublishOnly</code>（即 <code>pnpm run build</code>）。
+      <code>--access public</code> 对带 scope 的包首次发布是必需的（否则默认视为私有包会报权限错误）。
+    </div>
+    <div class="callout warn">
+      <strong>常见坑：发布前再次确认已构建</strong>
+      虽然 <code>prepublishOnly</code> 会触发构建，但若本地 <code>dist/</code> 已存在旧产物，建议先 <code>pnpm run clean</code>（web-mcp / remote-chat 有 <code>clean</code> 脚本用 rimraf 清空 dist）再发布，避免脏产物。
+    </div>
+
+    <h3 id="publish-version">版本管理</h3>
+    <ul>
+      <li>三个包当前均为 <code>0.1.0</code>，<strong>各自独立版本号</strong>，互不强同步。</li>
+      <li>推荐使用 <code>npm version patch | minor | major</code> 自动改版本号并打 git tag：</li>
+    </ul>
+    <pre><code><span class="kw">cd</span> web-mcp-sdk
+npm version patch     <span class="com"># 0.1.0 → 0.1.1，自动 commit + tag v0.1.1</span>
+pnpm publish --access public</code></pre>
+    <ul>
+      <li><code>remote-chat-sdk</code> 的 <code>dependencies</code> 里把 <code>@ain-framework/web-mcp-sdk</code> 锁成 <code>^0.1.0</code>，底层升级小版本时 UI 包无需改版即可命中新版本；底层出现破坏性变更时需同步升级 UI 包的版本范围。</li>
+      <li>建议每次发包后在仓库提交 <code>pnpm-lock.yaml</code> 与各包 <code>package.json</code> 的版本变更。</li>
+    </ul>
+
+    <h3 id="publish-faq">常见问题</h3>
+    <table>
+      <thead><tr><th>问题</th><th>原因 / 解决</th></tr></thead>
+      <tbody>
+        <tr><td><code>You cannot publish over the previously published version</code></td><td>版本号未变；先 <code>npm version</code> 升版本</td></tr>
+        <tr><td><code>403 Forbidden</code>（scope 包）</td><td>未带 <code>--access public</code>，或对该 scope 无权限</td></tr>
+        <tr><td>发布后发现缺类型声明</td><td>构建未完成；检查 <code>prepublishOnly</code> 与 <code>files</code> 是否含 <code>dist</code></td></tr>
+        <tr><td>remote-chat-sdk 样式不生效</td><td>宿主未引入 <code>@ain-framework/remote-chat-sdk/style.css</code></td></tr>
+        <tr><td>发包体积过大</td><td>检查是否误把 <code>vue</code> / TDesign 打进产物（vite external 配置是否生效）</td></tr>
+        <tr><td>双因子认证 OTP</td><td><code>npm publish --access public --otp=XXXXXX</code></td></tr>
+      </tbody>
+    </table>
+
+    <!-- 7. 客户端 -->
+    <h2 class="section" id="usage-client">七、客户端使用指南</h2>
+    <p>客户端运行在「宿主页面」（任意 Vue 3 应用）。需要同时使用 <code>web-mcp-sdk</code>（注册页面工具）与 <code>remote-chat-sdk</code>（嵌入对话面板）。</p>
+
+    <h3 id="client-install">1. 安装依赖</h3>
+    <pre><code>pnpm add @ain-framework/web-mcp-sdk @ain-framework/remote-chat-sdk
+<span class="com"># Vue 是 peerDependency，宿主必须自行安装</span>
+pnpm add vue@^3.4.0</code></pre>
+
+    <h3 id="client-wmcp">2. 用 web-mcp-sdk 注册页面工具</h3>
+    <p>在页面级组件里创建注册表与服务端，并把当前页面的能力注册成工具：</p>
+    <pre><code><span class="kw">import</span> {
+  RemoteToolRegistry,
+  WebMcpServer,
+  WebMcpClient,
+  createMessageChannelTransportPair,
+  <span class="kw">type</span> RemoteToolHandlerContext,
+} <span class="kw">from</span> <span class="str">"@ain-framework/web-mcp-sdk"</span>;
+
+<span class="com">// 1) 创建互通的传输对（客户端 / 服务端各持一端）</span>
+<span class="kw">const</span> { clientTransport, serverTransport } = createMessageChannelTransportPair();
+
+<span class="com">// 2) 工具注册表</span>
+<span class="kw">const</span> registry = <span class="kw">new</span> RemoteToolRegistry();
+
+<span class="com">// 3) 注册一个「只读、低风险」工具：读取当前表格摘要（可直接执行，无需确认）</span>
+<span class="kw">const</span> unregisterSummary = registry.register({
+  name: <span class="str">"get_table_summary"</span>,
+  description: <span class="str">"读取当前列表页的表格摘要，返回行数与列名"</span>,
+  inputSchema: { type: <span class="str">"object"</span>, properties: {}, additionalProperties: <span class="kw">false</span> },
+  permission: <span class="str">"read"</span>,
+  riskLevel: <span class="str">"low"</span>,
+  pageKey: <span class="str">"order-list"</span>,
+  handler: <span class="kw">async</span> () =&gt; ({
+    rows: <span class="num">128</span>,
+    columns: [<span class="str">"订单号"</span>, <span class="str">"客户"</span>, <span class="str">"金额"</span>, <span class="str">"状态"</span>],
+  }),
+});
+
+<span class="com">// 4) 注册一个「写、中风险」工具：切换筛选条件（会触发前端确认）</span>
+<span class="kw">const</span> unregisterFilter = registry.register({
+  name: <span class="str">"set_status_filter"</span>,
+  description: <span class="str">"把列表的状态筛选设置为指定值"</span>,
+  inputSchema: {
+    type: <span class="str">"object"</span>,
+    properties: { status: { type: <span class="str">"string"</span> } },
+    required: [<span class="str">"status"</span> ],
+    additionalProperties: <span class="kw">false</span>,
+  },
+  permission: <span class="str">"write"</span>,
+  riskLevel: <span class="str">"medium"</span>,
+  pageKey: <span class="str">"order-list"</span>,
+  handler: <span class="kw">async</span> (args) =&gt; {
+    <span class="com">// 实际业务里调用 store / emit 事件去改筛选</span>
+    <span class="kw">return</span> { applied: <span class="kw">true</span>, status: args.status };
+  },
+});
+
+<span class="com">// 5) 启动 WebMcpServer（监听 tools/list、tools/call）</span>
+<span class="kw">const</span> server = <span class="kw">new</span> WebMcpServer(registry, serverTransport);
+server.start();
+
+<span class="com">// 6) 创建 WebMcpClient，交给对话面板使用</span>
+<span class="kw">const</span> toolClient = <span class="kw">new</span> WebMcpClient(clientTransport);
+toolClient.start();
+
+<span class="com">// 离开页面时反注册工具并关闭通道</span>
+onBeforeUnmount(() =&gt; {
+  unregisterSummary();
+  unregisterFilter();
+  registry.clearPageTools(<span class="str">"order-list"</span>);
+  clientTransport.close();
+  serverTransport.close();
+});</code></pre>
+    <div class="callout">
+      <strong>权限与确认的关系</strong>
+      <code>permission: "read"</code> 的工具会被对话面板自动预取执行；<code>"write"</code> / <code>"dangerous"</code> 的工具
+      在 <code>callTool</code> 时返回 <code>confirmation_required</code>，由 <code>RemoteToolConfirmation</code> 横幅让用户确认后才执行。
+    </div>
+
+    <h3 id="client-remote">3. 用 remote-chat-sdk 嵌入对话面板</h3>
+    <pre><code><span class="com">// main.ts 或 App.vue</span>
+<span class="kw">import</span> { createApp } <span class="kw">from</span> <span class="str">"vue"</span>;
+<span class="kw">import</span> { RemoteProvider } <span class="kw">from</span> <span class="str">"@ain-framework/remote-chat-sdk"</span>;
+<span class="kw">import</span> <span class="str">"@ain-framework/remote-chat-sdk/style.css"</span>;  <span class="com">// 必须引入样式</span></code></pre>
+
+    <pre><code><span class="kw">&lt;script setup lang="ts"&gt;</span>
+<span class="kw">import</span> { RemoteProvider } <span class="kw">from</span> <span class="str">"@ain-framework/remote-chat-sdk"</span>;
+<span class="kw">import</span> { toolClient } <span class="kw">from</span> <span class="str">"./remote/tools"</span>;  <span class="com">// 上一节创建的 WebMcpClient</span>
+<span class="kw">import</span> { useRoute } <span class="kw">from</span> <span class="str">"vue-router"</span>;
+
+<span class="kw">const</span> route = useRoute();
+
+<span class="kw">const</span> pageContextProvider = () =&gt; ({
+  pageKey: <span class="str">"order-list"</span>,
+  pageTitle: <span class="str">"订单列表"</span>,
+  routeName: <span class="kw">String</span>(route.name ?? <span class="str">""</span>),
+  path: route.path,
+  metadata: { filterStatus: <span class="str">"all"</span> },
+});
+
+<span class="kw">function</span> <span class="fn">onConfirmation</span>(payload) {
+  <span class="com">// payload 为 RemoteConfirmationState | undefined</span>
+  console.log(<span class="str">"需要确认的工具："</span>, payload?.toolName);
+}
+<span class="kw">&lt;/script&gt;</span>
+
+<span class="kw">&lt;template&gt;</span>
+  <span class="kw">&lt;RemoteProvider</span>
+    <span class="typ">:apiBaseUrl</span>=<span class="str">"VITE_API_BASE_URL"</span>
+    <span class="typ">:pageContextProvider</span>=<span class="str">"pageContextProvider"</span>
+    <span class="typ">:toolClient</span>=<span class="str">"toolClient"</span>
+    <span class="typ">@confirmation</span>=<span class="str">"onConfirmation"</span>
+  <span class="kw">&gt;</span>
+    <span class="kw">&lt;router-view /&gt;</span>
+  <span class="kw">&lt;/RemoteProvider&gt;</span>
+<span class="kw">&lt;/template&gt;</span></code></pre>
+
+    <table>
+      <thead><tr><th>Prop</th><th>必填</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>apiBaseUrl</code></td><td>是</td><td>后端基础地址，如 <code>https://api.example.com</code></td></tr>
+        <tr><td><code>pageContextProvider</code></td><td>是</td><td>返回当前页面上下文的函数（<code>pageKey / pageTitle / routeName / path / metadata</code>）</td></tr>
+        <tr><td><code>toolClient</code></td><td>是</td><td><code>WebMcpClient</code> 实例，用于读取页面工具</td></tr>
+        <tr><td><code>clientId</code></td><td>否</td><td>客户端标识，不传则自动生成（<code>remote-client-&lt;ts&gt;-&lt;rand&gt;</code>）</td></tr>
+      </tbody>
+    </table>
+    <p>常用事件：<code>@confirmation</code>（工具待确认）、<code>@stop</code>、<code>@confirmTool</code>、<code>@cancelTool</code>。</p>
+
+    <h3 id="client-complete">4. 完整客户端集成（单文件示例）</h3>
+    <pre><code><span class="com">// src/remote/client.ts —— 全局单例，注册表 + client</span>
+<span class="kw">import</span> {
+  RemoteToolRegistry, WebMcpServer, WebMcpClient, createMessageChannelTransportPair,
+} <span class="kw">from</span> <span class="str">"@ain-framework/web-mcp-sdk"</span>;
+
+<span class="kw">const</span> { clientTransport, serverTransport } = createMessageChannelTransportPair();
+<span class="kw">export const</span> registry = <span class="kw">new</span> RemoteToolRegistry();
+<span class="kw">export const</span> server = <span class="kw">new</span> WebMcpServer(registry, serverTransport);
+<span class="kw">export const</span> toolClient = <span class="kw">new</span> WebMcpClient(clientTransport);
+
+server.start();
+toolClient.start();
+
+<span class="com">// src/remote/tools.ts —— 按页面注册工具（可在路由守卫里调用）</span>
+<span class="kw">import</span> { registry } <span class="kw">from</span> <span class="str">"./client"</span>;
+<span class="kw">export function</span> <span class="fn">registerOrderListTools</span>() {
+  <span class="kw">return</span> [
+    registry.register({ <span class="com">/* get_table_summary … */</span> }),
+    registry.register({ <span class="com">/* set_status_filter … */</span> }),
+  ];
+}</code></pre>
+
+    <!-- 8. 服务端 -->
+    <h2 class="section" id="usage-server">八、服务端使用指南</h2>
+    <p>服务端运行于 Node.js，核心是 <code>ain-agent-sdk</code>。它<strong>不</strong>加载 <code>.env</code>，宿主须自行注入环境变量。</p>
+
+    <h3 id="server-install">1. 安装与初始化</h3>
+    <pre><code>pnpm add @ain-framework/ain-agent-sdk</code></pre>
+    <pre><code><span class="com">// 入口处加载环境（宿主职责）</span>
+<span class="kw">import</span> <span class="str">"dotenv/config"</span>;
+
+<span class="kw">import</span> {
+  routeUserMessage,
+  runMarketingAgent,
+  runRemoteControlWorkflow,
+  workflowRegistry,
+  getWorkflowDefinition,
+  CHAT_WORKFLOW_NAME,
+  MARKETING_AGENT_WORKFLOW_NAME,
+  REMOTE_CONTROL_WORKFLOW_NAME,
+  <span class="kw">type</span> RemoteControlWorkflowInput,
+} <span class="kw">from</span> <span class="str">"@ain-framework/ain-agent-sdk"</span>;
+
+<span class="com">// .env 必备</span>
+<span class="com">// API_BASE_URL=https://your-llm-gateway.example.com/v1</span>
+<span class="com">// 可选：TAVILY_API_KEY=...  LARK_APP_ID=...  LARK_APP_SECRET=...</span></code></pre>
+
+    <h3 id="server-routes">2. 实现 Remote 后端接口（匹配 remote-chat-sdk 契约）</h3>
+    <p>下面以 Express 风格示意，框架可替换：</p>
+    <pre><code><span class="kw">import</span> express <span class="kw">from</span> <span class="str">"express"</span>;
+
+<span class="kw">const</span> app = express();
+app.use(express.json());
+
+<span class="com">// 内存态 session 存储（生产建议用 Redis）</span>
+<span class="kw">const</span> sessions = <span class="kw">new</span> <span class="typ">Map</span>();
+
+<span class="com">// POST /api/remote/sessions —— 创建会话</span>
+app.post(<span class="str">"/api/remote/sessions"</span>, (req, res) =&gt; {
+  <span class="kw">const</span> { clientId, pageKey, pageTitle, toolSnapshot } = req.body;
+  <span class="kw">const</span> sessionId = <span class="str">`sess-</span>${<span class="typ">Date</span>.now()}<span class="str">-</span>${<span class="typ">Math</span>.random().toString(36).slice(2,8)}<span class="str">`</span>;
+  sessions.set(sessionId, {
+    sessionId, clientId, pageKey, pageTitle, toolSnapshot,
+    status: <span class="str">"active"</span>,
+    expiresAt: <span class="kw">new</span> <span class="typ">Date</span>(<span class="typ">Date</span>.now() + 30 * 60_000).toISOString(),
+    connectionStatus: <span class="str">"connected"</span>,
+  });
+  res.json(sessions.get(sessionId));
+});
+
+<span class="com">// POST /api/remote/sessions/:id/heartbeat —— 15s 心跳</span>
+app.post(<span class="str">"/api/remote/sessions/:id/heartbeat"</span>, (req, res) =&gt; {
+  <span class="kw">const</span> sess = sessions.get(req.params.id);
+  <span class="kw">if</span> (!sess) <span class="kw">return</span> res.status(404).json({ error: <span class="str">"session not found"</span> });
+  sess.expiresAt = <span class="kw">new</span> <span class="typ">Date</span>(<span class="typ">Date</span>.now() + 30 * 60_000).toISOString();
+  res.json({
+    status: <span class="str">"active"</span>,
+    expiresAt: sess.expiresAt,
+    shouldRefreshTools: <span class="kw">false</span>,  <span class="com">// 工具版本变化时置 true 让前端重推</span>
+  });
+});
+
+<span class="com">// PUT /api/remote/sessions/:id/tools —— 更新工具快照</span>
+app.put(<span class="str">"/api/remote/sessions/:id/tools"</span>, (req, res) =&gt; {
+  <span class="kw">const</span> sess = sessions.get(req.params.id);
+  <span class="kw">if</span> (!sess) <span class="kw">return</span> res.status(404).json({ error: <span class="str">"session not found"</span> });
+  sess.toolSnapshot = req.body.toolSnapshot;
+  res.json({ acceptedCount: req.body.toolSnapshot.tools.length, rejectedTools: [] });
+});</code></pre>
+
+    <h3 id="server-router">3. 接入路由器与工作流（/api/remote/chat）</h3>
+    <p>核心端点：路由 → 选工作流 → 执行 → 返回（chat 走流式，其它一次性）。下列示例展示 <code>remote_control</code> 与默认 <code>chat</code> 两条路径：</p>
+    <pre><code><span class="com">// POST /api/remote/chat —— 对话主入口</span>
+app.post(<span class="str">"/api/remote/chat"</span>, <span class="kw">async</span> (req, res) =&gt; {
+  <span class="kw">const</span> { sessionId, message, pageContext, toolSnapshot, toolResults } = req.body;
+  <span class="kw">const</span> sess = sessions.get(sessionId);
+  <span class="kw">if</span> (!sess) <span class="kw">return</span> res.status(404).json({ error: <span class="str">"session not found"</span> });
+
+  <span class="com">// ① 路由：允许 chat / marketing_agent / remote_control</span>
+  <span class="kw">const</span> decision = <span class="kw">await</span> <span class="fn">routeUserMessage</span>(message, {
+    allowedWorkflows: [CHAT_WORKFLOW_NAME, MARKETING_AGENT_WORKFLOW_NAME, REMOTE_CONTROL_WORKFLOW_NAME],
+  });
+
+  <span class="com">// ② 分发到对应工作流</span>
+  <span class="kw">if</span> (decision.workflow === REMOTE_CONTROL_WORKFLOW_NAME) {
+    <span class="kw">const</span> input: RemoteControlWorkflowInput = {
+      message,
+      sessionId,
+      pageContext,
+      tools: toolSnapshot.tools,
+      toolResults,
+    };
+    <span class="kw">const</span> reply = <span class="kw">await</span> <span class="fn">runRemoteControlWorkflow</span>(input);
+    <span class="kw">return</span> res.json({ message: reply });
+  }
+
+  <span class="kw">if</span> (decision.workflow === MARKETING_AGENT_WORKFLOW_NAME) {
+    <span class="kw">const</span> plan = <span class="kw">await</span> <span class="fn">runMarketingAgent</span>(decision.input.userInput ?? message, {
+      interactive: <span class="kw">false</span>,          <span class="com">// Web 场景关闭 CLI 追问</span>
+      writeToLark: <span class="kw">false</span>,          <span class="com">// 需要时置 true（需配置飞书凭证）</span>
+    });
+    <span class="kw">return</span> res.json({ message: plan });
+  }
+
+  <span class="com">// ③ chat：用聊天模型流式输出（见下一节）</span>
+  <span class="kw">await</span> <span class="fn">streamChatReply</span>(res, decision.input.message ?? message);
+});</code></pre>
+
+    <h3 id="server-chat">4. chat 工作流的流式实现（SSE）</h3>
+    <p><code>workflowRegistry[chat].run</code> 仅原样返回消息，真正的流式由服务层用聊天模型完成。下面用 <code>deepseek_chat_llm</code> 产出 SSE，匹配前端 <code>text-delta</code> 协议：</p>
+    <pre><code><span class="kw">import</span> { deepseek_chat_llm } <span class="kw">from</span> <span class="str">"@ain-framework/ain-agent-sdk"</span>;
+<span class="kw">import</span> { HumanMessage } <span class="kw">from</span> <span class="str">"@langchain/core/messages"</span>;
+
+<span class="kw">async function</span> <span class="fn">streamChatReply</span>(res, userMessage: <span class="typ">string</span>) {
+  res.setHeader(<span class="str">"Content-Type"</span>, <span class="str">"text/event-stream"</span>);
+  res.setHeader(<span class="str">"Cache-Control"</span>, <span class="str">"no-cache, no-transform"</span>);
+  res.setHeader(<span class="str">"Connection"</span>, <span class="str">"keep-alive"</span>);
+
+  <span class="kw">const</span> stream = <span class="kw">await</span> deepseek_chat_llm.stream([
+    <span class="kw">new</span> HumanMessage(userMessage),
+  ]);
+
+  <span class="kw">for await</span> (<span class="kw">const</span> chunk <span class="kw">of</span> stream) {
+    <span class="kw">const</span> delta = <span class="kw">typeof</span> chunk.content === <span class="str">"string"</span> ? chunk.content : <span class="kw">String</span>(chunk.content ?? <span class="str">""</span>);
+    <span class="kw">if</span> (!delta) <span class="kw">continue</span>;
+    res.write(<span class="str">`data: </span>${<span class="typ">JSON</span>.stringify({ type: <span class="str">"text-delta"</span>, delta })}\n\n`);
+  }
+  res.write(<span class="str">"data: [DONE]\n\n"</span>);
+  res.end();
+}</code></pre>
+    <div class="callout tip">
+      <strong>工具确认事件如何下发</strong>
+      当需要让前端确认某工具时，向 SSE 写入形如
+      <code>{ type: "tool-confirmation-required", toolName, requestId, summary, expiresAt }</code> 的事件——
+      <code>useRemoteChat</code> 会用正则 <code>/confirmation_required|tool_confirmation_required|tool-confirmation-required/i</code> 匹配并弹出确认横幅。
+    </div>
+
+    <h3 id="server-standalone">5. 独立使用营销 / 邮件工作流</h3>
+    <p>脱离 Remote 场景，也可直接调用工作流（适合内部脚本 / 后台任务）：</p>
+    <pre><code><span class="com">// 营销方案（含深度研究 + 写作反思，可选写飞书）</span>
+<span class="kw">const</span> plan = <span class="kw">await</span> <span class="fn">runMarketingAgent</span>(
+  <span class="str">"为新品智能水杯在小红书做一个种草方案，目标人群是一二线城市年轻白领"</span>,
+  { interactive: <span class="kw">false</span>, writeToLark: <span class="kw">true</span> }
+);
+
+<span class="com">// 邮件处理（LangGraph，高风险进入人工审核 interrupt）</span>
+<span class="kw">import</span> { emailAgent } <span class="kw">from</span> <span class="str">"@ain-framework/ain-agent-sdk"</span>;
+<span class="kw">const</span> result = <span class="kw">await</span> emailAgent.invoke(
+  { emailContent: <span class="str">"..."</span>, senderEmail: <span class="str">"user@x.com"</span>, emailId: <span class="str">"E-001"</span> },
+  { configurable: { thread_id: <span class="str">"email-001"</span> } }
+);
+
+<span class="com">// 通用：通过注册表统一调度</span>
+<span class="kw">const</span> def = <span class="fn">getWorkflowDefinition</span>(MARKETING_AGENT_WORKFLOW_NAME);
+<span class="kw">const</span> out = <span class="kw">await</span> def.run({ userInput: <span class="str">"..."</span> });</code></pre>
+
+    <!-- 9. 检查清单 -->
+    <h2 class="section" id="checklist">九、上线检查清单</h2>
+    <div class="pkg-card">
+      <h3>发包前</h3>
+      <ul>
+        <li>☐ <code>pnpm build</code> 三个包全部成功，<code>dist/</code> 产物齐全</li>
+        <li>☐ <code>pnpm pack:dry-run</code> 核对 tarball 内容（仅 dist / README / package.json）</li>
+        <li>☐ 版本号已递增，未与已发布版本冲突</li>
+        <li>☐ <code>npm login</code> 已登录，对 <code>@ain-framework</code> scope 有权限</li>
+        <li>☐ 发包顺序：web-mcp-sdk → remote-chat-sdk → ain-agent-sdk</li>
+      </ul>
+      <h3>客户端集成</h3>
+      <ul>
+        <li>☐ 已安装 <code>web-mcp-sdk</code>、<code>remote-chat-sdk</code>、<code>vue ^3.4</code></li>
+        <li>☐ 已引入 <code>@ain-framework/remote-chat-sdk/style.css</code></li>
+        <li>☐ 已创建 <code>WebMcpClient</code> 并传入 <code>RemoteProvider</code></li>
+        <li>☐ <code>pageContextProvider</code> 返回正确的 <code>pageKey / pageTitle</code>，且与注册工具的 <code>pageKey</code> 一致</li>
+        <li>☐ 页面卸载时反注册工具、关闭 transport，避免内存泄漏</li>
+      </ul>
+      <h3>服务端集成</h3>
+      <ul>
+        <li>☐ 已注入 <code>API_BASE_URL</code> 等环境变量（本包不加载 .env）</li>
+        <li>☐ 实现 <code>/api/remote/sessions</code>、<code>/heartbeat</code>、<code>/tools</code>、<code>/chat</code> 四个接口</li>
+        <li>☐ <code>/chat</code> 的 SSE 事件用 <code>type: "text-delta"</code> 输出增量；工具确认事件命名匹配前端正则</li>
+        <li>☐ 路由器 <code>allowedWorkflows</code> 按业务最小化开放，置信度低于 0.65 自动降级 chat</li>
+        <li>☐ 高风险工具走「确认」流程，不要直接执行 write/dangerous 工具</li>
+      </ul>
+    </div>
+
+    <footer>
+      文档基于仓库 <code>d:/kimsweb/ain-framework</code>（分支 main）源码整理生成。
+      三个包当前版本均为 <code>0.1.0</code>；后续若 API 变更，请同步更新本指南。
+    </footer>
+  </main>
+</div>
+</body>
+</html>

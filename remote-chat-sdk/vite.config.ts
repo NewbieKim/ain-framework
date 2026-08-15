@@ -12,13 +12,7 @@ export default defineConfig({
     },
     cssCodeSplit: false,
     rollupOptions: {
-      external: [
-        "vue",
-        "@ain-framework/web-mcp-sdk",
-        "@tdesign-vue-next/chat",
-        "tdesign-vue-next",
-        "tdesign-icons-vue-next",
-      ],
+      external: ["vue"],
       output: {
         assetFileNames: (assetInfo) =>
           assetInfo.name?.endsWith(".css") ? "styles.css" : "assets/[name]-[hash][extname]",
