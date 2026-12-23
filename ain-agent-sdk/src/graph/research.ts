@@ -1,4 +1,4 @@
-import { createDeepAgent } from "deepagents";
+import { createDeepAgent } from "deepagents"; // 创建深度研究 agent
 import { tool } from "langchain";
 import { TavilySearch } from "@langchain/tavily";
 import { z } from "zod";

@@ -1,7 +1,17 @@
-export { deepseek_chat_llm, deepseek_llm, normalizeBooleanLike, planner } from './model/deepseek';
+export { deepseek_chat_llm, deepseek_llm, normalizeBooleanLike, planner } from './model/deepseek'; // 模型：内部已经封装好，直接导出即可
 export { openai_llm } from './model/openai';
+// 图谱：内部已经封装好的子agent，直接导出即可
 export { marketingAgent, runMarketingAgent } from './graph/marketingAgent';
-export { emailAgent } from './graph/emailAgent';
+export {
+  emailAgent,
+  configureEmailAgent,
+  createDefaultEmailAgentHooks,
+  resetEmailAgentHooks,
+  seedEmailMailbox,
+  getLocalTicket,
+  getSentReplies,
+  type EmailAgentHooks,
+} from './graph/emailAgent';
 export { runDeepResearch } from './graph/research';
 export { runWriterAgent, writeFinalPlanToLark } from './graph/writer';
 export {
@@ -16,15 +26,16 @@ export {
   marketingAgentInputSchema,
   emailAgentInputSchema,
   remoteControlInputSchema,
-} from './workflow/registry';
-export { runRemoteControlWorkflow } from './workflow/remoteControl';
+} from './workflow/registry'; // 工作流注册表：注册了所有子工作流
+export { runRemoteControlWorkflow } from './workflow/remoteControl'; // 远程控制工作流：远程控制工具的执行
 export {
   ROUTER_CONFIDENCE_THRESHOLD,
   routeUserMessage,
   routeUserMessageWithFallback,
   routerInputSchema,
   routerDecisionSchema,
-} from './workflow/router';
+} from './workflow/router'; // 路由器: 根据用户消息选择最合适的子工作流
+
 export type {
   PlannerOutputType,
 } from './model/deepseek';

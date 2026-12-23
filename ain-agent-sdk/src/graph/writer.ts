@@ -2,9 +2,9 @@ import z from 'zod';
 import { createAgent } from 'langchain';
 import { booleanLikeSchema, deepseek_chat_llm, deepseek_llm, normalizeBooleanLike } from '@/model/deepseek';
 import { StateGraph, START, END, Annotation, MemorySaver } from '@langchain/langgraph';
-import { ChatPromptTemplate } from '@langchain/core/prompts';
+import { ChatPromptTemplate } from '@langchain/core/prompts'; // 提示词模板：用于构建提示词
 import { spinner } from '@clack/prompts';
-import { getLarkClient } from '@/mcp/lark';
+import { getLarkClient } from '@/mcp/lark'; // 飞书 MCP 客户端：用于调用飞书 MCP 工具
 
 export type WriteToLarkOptions = {
   /** 文档标题，默认「营销方案」 */
@@ -26,8 +26,8 @@ export async function writeFinalPlanToLark(
   const folderHint = options?.folder_token
     ? `文档请创建到 folder_token: ${options.folder_token}。`
     : '';
-  const larkClient = await getLarkClient();
-  const tools = await larkClient.getTools('lark');
+  const larkClient = await getLarkClient(); // 获取飞书 MCP 客户端
+  const tools = await larkClient.getTools('lark'); // 获取飞书 MCP 工具
   const agent = createAgent({
     model: deepseek_chat_llm,
     tools,
@@ -135,7 +135,7 @@ async function generateInitialDraft(state: WriterStateType): Promise<Partial<Wri
   try {
     spin.start('正在生成初始营销方案...');
     
-    const chain = prompt.pipe(deepseek_llm);
+    const chain = prompt.pipe(deepseek_llm); // 使用 deepseek_llm 模型生成初始营销方案,pipe 用于将提示词模板和模型连接起来
     const response = await chain.invoke({
       requirement: state.originalRequirement,
       researchReport: state.researchReport,
@@ -167,6 +167,7 @@ async function reflectOnDraft(state: WriterStateType): Promise<Partial<WriterSta
   
   const draftToEvaluate = state.improvedDraft || state.initialDraft;
   
+  // 定义反思和评估的结构化输出
   const reflectionSchema = z.object({
     reflection: z.string().describe('对当前方案的反思，指出优点和不足'),
     needsImprovement: booleanLikeSchema.describe('是否需要进一步改进'),
@@ -194,9 +195,10 @@ async function reflectOnDraft(state: WriterStateType): Promise<Partial<WriterSta
   try {
     spin.start('正在反思和评估方案...');
     
-    const structuredModel = deepseek_chat_llm.withStructuredOutput(reflectionSchema);
+    const structuredModel = deepseek_chat_llm.withStructuredOutput(reflectionSchema); // 使用 deepseek_chat_llm 模型进行反思和评估，withStructuredOutput 用于将模型输出转换为结构化数据
     
-    const chain = prompt.pipe(structuredModel);
+    const chain = prompt.pipe(structuredModel); // 使用 prompt 和 structuredModel 连接起来
+    // 返回的结果是结构化数据
     const result = await chain.invoke({
       requirement: state.originalRequirement,
       researchReport: state.researchReport,
@@ -317,7 +319,7 @@ const writerWorkflow = new StateGraph(WriterState)
   .addNode('improve', improveDraft)
   .addNode('finalize', finalizePlan)
   .addEdge(START, 'generate_initial')
-  .addEdge('generate_initial', 'reflect')
+  .addEdge('generate_initial', 'reflect') 
   .addConditionalEdges('reflect', shouldContinueImproving, {
     improve: 'improve',
     finalize: 'finalize',
@@ -354,11 +356,11 @@ export async function runWriterAgent(
   console.log(`[Writer] 研究报告长度: ${researchReport.length} 字符`);
   console.log(`[Writer] 最大迭代次数: ${maxIterations}`);
   
-  // 如果没有提供 threadId，生成一个唯一的 ID
+  // 如果没有提供 threadId，生成一个唯一的 ID，作用是用于状态持久化和恢复。
   const finalThreadId = threadId || `writer-${Date.now()}-${Math.random().toString(36).substring(7)}`;
   console.log(`[Writer] 线程ID: ${finalThreadId}`);
 
-  const reportToUse = compressResearchReportIfNeeded(researchReport);
+  const reportToUse = compressResearchReportIfNeeded(researchReport); // 如果研究报告超过最大长度则截断并附加说明，避免 invoke 时超长报错
   if (reportToUse !== researchReport) {
     console.log(`[Writer] 报告超过 ${MAX_RESEARCH_LENGTH.toLocaleString()} 字符，已截断压缩为 ${reportToUse.length.toLocaleString()} 字符`);
   }
@@ -374,7 +376,7 @@ export async function runWriterAgent(
       },
       {
         configurable: {
-          thread_id: finalThreadId,
+          thread_id: finalThreadId, // 用于状态持久化和恢复。
         },
       }
     );

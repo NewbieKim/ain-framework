@@ -5,11 +5,13 @@ import {
   MARKETING_AGENT_WORKFLOW_NAME,
   REMOTE_CONTROL_WORKFLOW_NAME,
   workflowNameSchema,
+  EMAIL_AGENT_WORKFLOW_NAME,
   type RegisteredWorkflowName,
 } from './registry';
 
 export const ROUTER_CONFIDENCE_THRESHOLD = 0.65;
 
+// 默认允许路由到的工作流列表
 const DEFAULT_ALLOWED_WORKFLOWS: RegisteredWorkflowName[] = [
   CHAT_WORKFLOW_NAME,
   MARKETING_AGENT_WORKFLOW_NAME,
@@ -20,6 +22,7 @@ export const routerInputSchema = z.object({
   allowedWorkflows: z.array(workflowNameSchema).optional().describe('本次允许路由到的工作流列表'),
 });
 
+// 路由决策结果 schema
 export const routerDecisionSchema = z.object({
   workflow: workflowNameSchema.describe('最终选择的工作流名称'),
   confidence: z.number().min(0).max(1).describe('0 到 1 的路由置信度'),
@@ -145,6 +148,17 @@ function normalizeRouterDecision(
       input: {
         ...decision.input,
         message: decision.input.message ?? message,
+      },
+    };
+  }
+
+  // 如果是 email_agent 工作流，则返回决策结果
+  if (decision.workflow === EMAIL_AGENT_WORKFLOW_NAME) {
+    return {
+      ...decision,
+      input: {
+        ...decision.input,
+        emailContent: decision.input.emailContent ?? message,
       },
     };
   }

@@ -1,4 +1,4 @@
-import { MultiServerMCPClient } from '@langchain/mcp-adapters';
+import { MultiServerMCPClient } from '@langchain/mcp-adapters'; // 多服务器 MCP 客户端：用于调用飞书 MCP 工具
 import { getTenantAccessToken } from '@/utils/lark';
 
 export async function getLarkClient() {

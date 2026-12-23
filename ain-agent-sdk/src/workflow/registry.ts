@@ -32,7 +32,11 @@ export const emailAgentInputSchema = z.object({
   emailContent: z.string().trim().min(1).describe('需要处理的邮件正文'),
   senderEmail: z.string().trim().min(1).describe('发件人邮箱或身份标识'),
   emailId: z.string().trim().min(1).describe('邮件唯一 ID'),
-  customeHistory: z.record(z.string(), z.any()).optional().describe('客户历史信息，字段名保持与现有 Email Agent 状态一致'),
+  subject: z.string().trim().optional().describe('邮件主题'),
+  senderName: z.string().trim().optional().describe('发件人名称'),
+  receivedAt: z.string().optional().describe('邮件接收时间'),
+  customerHistory: z.record(z.string(), z.any()).optional().describe('客户历史信息'),
+  customeHistory: z.record(z.string(), z.any()).optional().describe('兼容旧字段名，建议改用 customerHistory'),
   threadId: z.string().trim().min(1).optional().describe('可选的 LangGraph thread id'),
 });
 
