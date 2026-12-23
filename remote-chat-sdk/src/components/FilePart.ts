@@ -163,7 +163,7 @@ function lightbox(title: string, content: VNode, onClose: () => void) {
               "button",
               {
                 type: "button",
-                class: "rounded-lg bg-white/10 px-2 py-1 text-xs hover:bg-white/20",
+                class: "rounded-lg border-0 bg-white/10 px-2 py-1 text-xs hover:bg-white/20",
                 onClick: onClose,
               },
               "关闭",

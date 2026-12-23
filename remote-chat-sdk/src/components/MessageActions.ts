@@ -55,7 +55,7 @@ export const MessageActions = defineComponent({
             {
               type: "button",
               class:
-                "rounded-md px-1.5 py-0.5 hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-40",
+                "rounded-md border-0 bg-transparent px-1.5 py-0.5 hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-40",
               disabled: !canCopy.value,
               title: "复制",
               onClick: copy,

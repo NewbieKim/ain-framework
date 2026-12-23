@@ -53,7 +53,7 @@ export const CodeBlock = defineComponent({
             "button",
             {
               type: "button",
-              class: "rounded-md px-1.5 py-0.5 text-slate-400 hover:bg-slate-800 hover:text-white",
+              class: "rounded-md border-0 bg-transparent px-1.5 py-0.5 text-slate-400 hover:bg-slate-800 hover:text-white",
               onClick: copy,
             },
             copied.value ? "已复制" : "复制",

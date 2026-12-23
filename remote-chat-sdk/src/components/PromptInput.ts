@@ -1,4 +1,4 @@
-﻿/**
+/**
  * PromptInput —— 正式输入区组件。
  *
  * 功能：
@@ -118,7 +118,7 @@ export const PromptInput = defineComponent({
                   {
                     type: "button",
                     class:
-                      "flex-shrink-0 rounded-2xl bg-red-500 px-4 py-2.5 text-sm font-medium text-white shadow-[0_8px_20px_-10px_rgba(239,68,68,0.8)] hover:bg-red-600 transition-colors",
+                      "flex-shrink-0 rounded-2xl border-0 bg-red-500 px-4 py-2.5 text-sm font-medium text-white shadow-[0_8px_20px_-10px_rgba(239,68,68,0.8)] hover:bg-red-600 transition-colors",
                     onClick: () => runtime.stop(),
                   },
                   "停止",
@@ -128,7 +128,7 @@ export const PromptInput = defineComponent({
                   {
                     type: "button",
                     class:
-                      "flex-shrink-0 rounded-2xl bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white shadow-[0_8px_20px_-10px_rgba(79,70,229,0.85)] hover:bg-indigo-400 transition-colors disabled:opacity-40 disabled:shadow-none",
+                      "flex-shrink-0 rounded-2xl border-0 bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white shadow-[0_8px_20px_-10px_rgba(79,70,229,0.85)] hover:bg-indigo-400 transition-colors disabled:opacity-40 disabled:shadow-none",
                     disabled: !canSend.value,
                     onClick: submit,
                   },

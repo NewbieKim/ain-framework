@@ -229,7 +229,7 @@ export const SessionList = defineComponent({
                   {
                     "data-session-menu": "",
                     class:
-                      "fixed z-[80] min-w-[112px] overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.35)]",
+                      "fixed z-[99999] min-w-[112px] overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.35)]",
                     style: {
                       top: `${menuPos.value.top}px`,
                       left: `${menuPos.value.left}px`,

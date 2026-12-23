@@ -1,4 +1,4 @@
-﻿/**
+/**
  * MessageList —— 消息列表容器（含智能滚动）。
  *
  * 改造：接入 useStickToBottom。
@@ -88,7 +88,7 @@ export const MessageList = defineComponent({
                         {
                           type: "button",
                           class:
-                            "text-xs text-chat-muted hover:text-chat-text transition-colors px-3 py-1 rounded",
+                            "text-xs text-chat-muted hover:text-chat-text transition-colors border-0 bg-transparent px-3 py-1 rounded",
                           onClick: () => runtime.regenerate(),
                         },
                         "↻ 重新生成",

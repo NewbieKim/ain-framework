@@ -1,6 +1,6 @@
 {
   "name": "@ain-framework/remote-chat-sdk",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": false,
   "type": "module",
   "description": "Presentational AI conversation SDK for Vue3 (migrated from @business-template/ai-chat-sdk). Renders only, owns no data state.",

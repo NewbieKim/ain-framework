@@ -96,7 +96,7 @@ export const AttachmentPicker = defineComponent({
               {
                 type: "button",
                 class: [
-                  "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-500 transition-all",
+                  "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white p-0 text-slate-500 transition-all",
                   "hover:border-indigo-300 hover:text-indigo-600 hover:shadow-[0_0_16px_rgba(99,102,241,0.2)]",
                   "disabled:cursor-not-allowed disabled:opacity-40",
                 ],
@@ -180,7 +180,7 @@ function pendingChip(
             "button",
             {
               type: "button",
-              class: "shrink-0 text-[11px] text-indigo-600 hover:underline",
+              class: "shrink-0 p-0 border-0 bg-transparent text-[11px] text-indigo-600 hover:underline",
               onClick: () => emit("retry", item.id),
             },
             "重试",
@@ -190,7 +190,7 @@ function pendingChip(
               "button",
               {
                 type: "button",
-                class: "shrink-0 text-[11px] text-slate-400 hover:text-slate-600",
+                class: "shrink-0 p-0 border-0 bg-transparent text-[11px] text-slate-400 hover:text-slate-600",
                 onClick: () => emit("cancel", item.id),
               },
               "取消",
@@ -200,7 +200,7 @@ function pendingChip(
         "button",
         {
           type: "button",
-          class: "shrink-0 text-slate-400 hover:text-red-500",
+          class: "shrink-0 p-0 border-0 bg-transparent text-slate-400 hover:text-red-500",
           title: "移除",
           onClick: () => emit("remove", item.id),
         },

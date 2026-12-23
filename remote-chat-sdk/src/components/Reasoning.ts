@@ -1,4 +1,4 @@
-﻿import { computed, defineComponent, h, type PropType, ref } from "vue";
+import { computed, defineComponent, h, type PropType, ref } from "vue";
 import type { ReasoningUIPart } from "../types";
 import { TypewriterText } from "./TypewriterText";
 
@@ -37,7 +37,7 @@ export const Reasoning = defineComponent({
               type: "button",
               onClick: toggle,
               class:
-                "flex items-center gap-2 w-full px-3 py-2 text-left text-xs font-medium text-blue-700 hover:bg-blue-100/50 transition-colors",
+                "flex items-center gap-2 w-full border-0 bg-transparent px-3 py-2 text-left text-xs font-medium text-blue-700 hover:bg-blue-100/50 transition-colors",
             },
             [
               h("span", null, "💡 推理过程"),
